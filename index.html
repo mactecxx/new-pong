@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Advanced Pong Game</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #000;
+        font-family: Arial, sans-serif;
+    }
+    #gameCanvas {
+        display: block;
+        background: #111;
+        margin: auto;
+    }
+    #overlay {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.6);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+    }
+    #overlay h1 {
+        margin-bottom: 20px;
+        font-size: 2em;
+    }
+    #startBtn {
+        padding: 15px 30px;
+        font-size: 1.2em;
+        cursor: pointer;
+        border: none;
+        background: #28a745;
+        color: white;
+        border-radius: 8px;
+    }
+    #startBtn:hover {
+        background: #218838;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="900" height="600"></canvas>
+
+<div id="overlay">
+    <h1>Pong Game</h1>
+    <button id="startBtn">Start Game</button>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let overlay = document.getElementById("overlay");
+let startBtn = document.getElementById("startBtn");
+
+let ball = { x: 450, y: 300, radius: 10, speedX: 4, speedY: 4, color: "white" };
+let paddleHeight = 100, paddleWidth = 10;
+let leftPaddle = { x: 20, y: 250, score: 0 };
+let rightPaddle = { x: canvas.width - 30, y: 250, score: 0 };
+let gameRunning = false;
+
+function drawBall() {
+    ctx.fillStyle = ball.color;
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI*2);
+    ctx.fill();
+}
+
+function drawPaddle(paddle) {
+    ctx.fillStyle = "white";
+    ctx.fillRect(paddle.x, paddle.y, paddleWidth, paddleHeight);
+}
+
+function drawScores() {
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.fillText("P1: " + leftPaddle.score, 50, 30);
+    ctx.fillText("P2: " + rightPaddle.score, canvas.width - 100, 30);
+}
+
+function resetBall() {
+    ball.x = canvas.width/2;
+    ball.y = canvas.height/2;
+    ball.speedX *= -1;
+    ball.speedY = 4 * (Math.random() > 0.5 ? 1 : -1);
+}
+
+function update() {
+    if (!gameRunning) return;
+
+    ball.x += ball.speedX;
+    ball.y += ball.speedY;
+
+    if (ball.y + ball.radius > canvas.height || ball.y - ball.radius < 0) {
+        ball.speedY *= -1;
+    }
+
+    if (ball.x - ball.radius < leftPaddle.x + paddleWidth &&
+        ball.y > leftPaddle.y && ball.y < leftPaddle.y + paddleHeight) {
+        ball.speedX *= -1;
+    }
+
+    if (ball.x + ball.radius > rightPaddle.x &&
+        ball.y > rightPaddle.y && ball.y < rightPaddle.y + paddleHeight) {
+        ball.speedX *= -1;
+    }
+
+    if (ball.x - ball.radius < 0) {
+        rightPaddle.score++;
+        resetBall();
+    }
+
+    if (ball.x + ball.radius > canvas.width) {
+        leftPaddle.score++;
+        resetBall();
+    }
+}
+
+function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawBall();
+    drawPaddle(leftPaddle);
+    drawPaddle(rightPaddle);
+    drawScores();
+}
+
+function gameLoop() {
+    update();
+    render();
+    requestAnimationFrame(gameLoop);
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "w") leftPaddle.y -= 20;
+    if (e.key === "s") leftPaddle.y += 20;
+    if (e.key === "ArrowUp") rightPaddle.y -= 20;
+    if (e.key === "ArrowDown") rightPaddle.y += 20;
+});
+
+startBtn.addEventListener("click", () => {
+    overlay.style.display = "none";
+    gameRunning = true;
+});
+
+gameLoop();
+</script>
+
+</body>
+</html>
